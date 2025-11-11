@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РЧОИ Лаб 5</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --error: #f72585;
+            --warning: #f8961e;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text: #212529;
+            --text-light: #6c757d;
+            --border: #dee2e6;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--surface);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        input:valid:not(:focus),
+        input:invalid:not(:focus) {
+            border-color: var(--border) !important;
+            box-shadow: none !important;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            min-height: 1.25rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.show {
+            opacity: 1;
+        }
+
+        .input-error input {
+            border-color: var(--error) !important;
+            box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.1) !important;
+        }
+
+        .input-error input:focus {
+            border-color: var(--error) !important;
+            box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.1) !important;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #e1156d;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: #f1f3f9;
+            border-radius: var(--radius);
+            padding: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-item {
+            margin-bottom: 1rem;
+        }
+
+        .profile-label {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .profile-value {
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .coming-soon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .coming-soon h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .notification.error {
+            background: var(--error);
+            color: white;
+        }
+
+        .notification.warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: var(--transition);
+            color: var(--text-light);
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .password-toggle svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="logo">
+            <h1>РЧОИ Лаб 5</h1>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-page="login">Вход</div>
+            <div class="tab" data-page="register">Регистрация</div>
+        </div>
+
+        <div id="login-page" class="page active">
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Имя пользователя</label>
+                    <div class="input-wrapper">
+                        <input
+                                type="text"
+                                id="login-username"
+                                name="username"
+                                placeholder="Введите ваше имя пользователя"
+                        >
+                    </div>
+                    <div class="error-message" id="login-username-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <div class="input-wrapper">
+                        <input
+                                type="password"
+                                id="login-password"
+                                name="password"
+                                placeholder="Введите ваш пароль"
+                        >
+                        <button type="button" class="password-toggle" data-target="login-password">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="error-message" id="login-password-error"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="login-btn">
+                    <span>Войти</span>
+                </button>
+            </form>
+        </div>
+
+        <div id="register-page" class="page">
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-username">Имя пользователя</label>
+                    <div class="input-wrapper">
+                        <input
+                                type="text"
+                                id="register-username"
+                                name="username"
+                                placeholder="Придумайте имя пользователя"
+                        >
+                    </div>
+                    <div class="error-message" id="register-username-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Пароль</label>
+                    <div class="input-wrapper">
+                        <input
+                                type="password"
+                                id="register-password"
+                                name="password"
+                                placeholder="Придумайте пароль"
+                        >
+                        <button type="button" class="password-toggle" data-target="register-password">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="error-message" id="register-password-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="repeat-password">Повторите пароль</label>
+                    <div class="input-wrapper">
+                        <input
+                                type="password"
+                                id="repeat-password"
+                                name="repeat_password"
+                                placeholder="Повторите ваш пароль"
+                        >
+                        <button type="button" class="password-toggle" data-target="repeat-password">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="error-message" id="repeat-password-error"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="register-btn">
+                    <span>Зарегистрироваться</span>
+                </button>
+            </form>
+        </div>
+
+        <div id="profile-page" class="page">
+            <div class="coming-soon">
+                <h3>Здесь пока пусто</h3>
+                <p>Но скоро обязательно появятся новые функции профиля! Или нет...</p>
+            </div>
+
+            <div class="profile-info">
+                <div class="profile-item">
+                    <div class="profile-label">Имя пользователя</div>
+                    <div class="profile-value" id="profile-username">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label">Пароль</div>
+                    <div class="profile-value" id="profile-password">-</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="logout-btn">
+                    Выйти
+                </button>
+                <button class="btn btn-danger" id="delete-btn">
+                    <span>Удалить профиль</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script>
+    class AuthApp {
+        constructor() {
+            this.currentPage = 'login';
+            this.jwt = localStorage.getItem('jwt');
+            this.baseUrl = 'http://localhost:8080';
+            this.usernameRegex = /^[a-zA-Z0-9_-]{3,20}$/;
+            this.passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+            this.fieldStates = {
+                'register-username': { isValid: null, message: '' },
+                'register-password': { isValid: null, message: '' },
+                'repeat-password': { isValid: null, message: '' },
+                'login-username': { isValid: null, message: '' },
+                'login-password': { isValid: null, message: '' }
+            };
+            this.initializeEventListeners();
+            this.checkAuthState();
+        }
+
+        initializeEventListeners() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    this.showPage(e.target.dataset.page);
+                });
+            });
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.handleLogin();
+            });
+            document.getElementById('register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.handleRegister();
+            });
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                this.handleLogout();
+            });
+            document.getElementById('delete-btn').addEventListener('click', () => {
+                this.handleDeleteProfile();
+            });
+            this.setupRealTimeValidation();
+            document.querySelectorAll('.password-toggle').forEach(toggle => {
+                toggle.addEventListener('click', (e) => {
+                    this.togglePasswordVisibility(e.target.closest('.password-toggle'));
+                });
+            });
+        }
+
+        setupRealTimeValidation() {
+            const registerUsernameInput = document.getElementById('register-username');
+            const registerPasswordInput = document.getElementById('register-password');
+            const repeatPasswordInput = document.getElementById('repeat-password');
+            registerUsernameInput.addEventListener('input', () => {
+                this.validateRegisterUsername();
+            });
+            registerUsernameInput.addEventListener('blur', () => {
+                this.validateRegisterUsername();
+            });
+            registerPasswordInput.addEventListener('input', () => {
+                this.validateRegisterPassword();
+                this.validatePasswordMatch();
+            });
+            registerPasswordInput.addEventListener('blur', () => {
+                this.validateRegisterPassword();
+                this.validatePasswordMatch();
+            });
+            repeatPasswordInput.addEventListener('input', () => {
+                this.validatePasswordMatch();
+            });
+            repeatPasswordInput.addEventListener('blur', () => {
+                this.validatePasswordMatch();
+            });
+            const loginUsernameInput = document.getElementById('login-username');
+            const loginPasswordInput = document.getElementById('login-password');
+            loginUsernameInput.addEventListener('blur', () => {
+                this.validateLoginField('login-username', 'Имя пользователя обязательно');
+            });
+            loginPasswordInput.addEventListener('blur', () => {
+                this.validateLoginField('login-password', 'Пароль обязателен');
+            });
+        }
+
+        validateRegisterUsername() {
+            const username = document.getElementById('register-username').value;
+            const fieldId = 'register-username';
+            if (!username) {
+                this.setFieldError(fieldId, 'Имя пользователя обязательно');
+                return false;
+            }
+            if (!this.usernameRegex.test(username)) {
+                this.setFieldError(fieldId, 'Имя пользователя должно содержать только буквы a-z, цифры 0-9, символы _ и -, длиной от 3 до 20 символов');
+                return false;
+            }
+            this.clearFieldError(fieldId);
+            return true;
+        }
+
+        validateRegisterPassword() {
+            const password = document.getElementById('register-password').value;
+            const fieldId = 'register-password';
+            if (!password) {
+                this.setFieldError(fieldId, 'Пароль обязателен');
+                return false;
+            }
+            if (!this.passwordRegex.test(password)) {
+                this.setFieldError(fieldId, 'Пароль должен содержать минимум 8 символов, включая буквы, цифры и специальные символы (@$!%*#?&)');
+                return false;
+            }
+            this.clearFieldError(fieldId);
+            return true;
+        }
+
+        validatePasswordMatch() {
+            const password = document.getElementById('register-password').value;
+            const repeatPassword = document.getElementById('repeat-password').value;
+            const fieldId = 'repeat-password';
+            if (!password && !repeatPassword) {
+                this.clearFieldError(fieldId);
+                return true;
+            }
+            if (password !== repeatPassword) {
+                this.setFieldError(fieldId, 'Пароли не совпадают');
+                return false;
+            }
+            this.clearFieldError(fieldId);
+            return true;
+        }
+
+        validateLoginField(fieldId, errorMessage) {
+            const value = document.getElementById(fieldId).value;
+            if (!value) {
+                this.setFieldError(fieldId, errorMessage);
+                return false;
+            }
+            this.clearFieldError(fieldId);
+            return true;
+        }
+
+        validateLoginForm() {
+            const isUsernameValid = this.validateLoginField('login-username', 'Имя пользователя обязательно');
+            const isPasswordValid = this.validateLoginField('login-password', 'Пароль обязателен');
+            return isUsernameValid && isPasswordValid;
+        }
+
+        validateRegisterForm() {
+            const isUsernameValid = this.validateRegisterUsername();
+            const isPasswordValid = this.validateRegisterPassword();
+            const isPasswordMatchValid = this.validatePasswordMatch();
+            return isUsernameValid && isPasswordValid && isPasswordMatchValid;
+        }
+
+        setFieldError(fieldId, message) {
+            this.fieldStates[fieldId] = { isValid: false, message };
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const inputElement = document.getElementById(fieldId);
+            const formGroup = inputElement.closest('.form-group');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            formGroup.classList.add('input-error');
+        }
+
+        clearFieldError(fieldId) {
+            this.fieldStates[fieldId] = { isValid: true, message: '' };
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const inputElement = document.getElementById(fieldId);
+            const formGroup = inputElement.closest('.form-group');
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+            formGroup.classList.remove('input-error');
+        }
+
+        restoreFieldStates() {
+            for (const fieldId in this.fieldStates) {
+                const state = this.fieldStates[fieldId];
+                if (state.isValid === false) {
+                    this.setFieldError(fieldId, state.message);
+                } else if (state.isValid === true) {
+                    this.clearFieldError(fieldId);
+                }
+            }
+        }
+
+        togglePasswordVisibility(toggleButton) {
+            const targetId = toggleButton.dataset.target;
+            const passwordInput = document.getElementById(targetId);
+            const eyeOpen = toggleButton.querySelector('.eye-open');
+            const eyeClosed = toggleButton.querySelector('.eye-closed');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeOpen.style.display = 'block';
+                eyeClosed.style.display = 'none';
+                toggleButton.style.color = 'var(--primary)';
+            } else {
+                passwordInput.type = 'password';
+                eyeOpen.style.display = 'none';
+                eyeClosed.style.display = 'block';
+                toggleButton.style.color = 'var(--text-light)';
+            }
+        }
+
+        async handleLogin() {
+            if (!this.validateLoginForm()) {
+                this.showNotification('Заполните все поля правильно', 'error');
+                return;
+            }
+            const formData = new FormData(document.getElementById('login-form'));
+            const data = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+            this.setLoading('login-btn', true);
+            try {
+                const response = await fetch(`${this.baseUrl}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    this.jwt = result.jwt;
+                    localStorage.setItem('jwt', this.jwt);
+                    this.showNotification('Успешный вход!', 'success');
+                    setTimeout(() => this.showPage('profile'), 1000);
+                } else if (response.status == 401) {
+                    this.showNotification('Неверное имя пользователя или пароль', 'error');
+                } else {
+                    this.showNotification('Ошибка входа в учетную запись', 'error');
+                }
+            } catch (error) {
+                this.showNotification('Ошибка соединения с сервером', 'error');
+                console.error('Login error:', error);
+            } finally {
+                this.setLoading('login-btn', false);
+            }
+        }
+
+        async handleRegister() {
+            if (!this.validateRegisterForm()) {
+                this.showNotification('Исправьте ошибки в форме', 'error');
+                return;
+            }
+            const formData = new FormData(document.getElementById('register-form'));
+            const data = {
+                username: formData.get('username'),
+                password: formData.get('password'),
+                repeat_password: formData.get('repeat_password')
+            };
+            this.setLoading('register-btn', true);
+            try {
+                const response = await fetch(`${this.baseUrl}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    this.showNotification('Регистрация успешна! Теперь вы можете войти.', 'success');
+                    setTimeout(() => this.showPage('login'), 1500);
+                } else if (response.status == 409) {
+                    this.showNotification('Имя пользователя уже занято.', 'error');
+                } else {
+                    this.showNotification('Ошибка регистрации.', 'error');
+                }
+            } catch (error) {
+                this.showNotification('Ошибка соединения с сервером', 'error');
+                console.error('Register error:', error);
+            } finally {
+                this.setLoading('register-btn', false);
+            }
+        }
+
+        async loadProfile() {
+            if (!this.jwt) return;
+            try {
+                const response = await fetch(`${this.baseUrl}/profile`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${this.jwt}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('profile-username').textContent = user.username;
+                    document.getElementById('profile-password').textContent = user.password;
+                } else {
+                    this.handleLogout();
+                }
+            } catch (error) {
+                this.showNotification('Ошибка загрузки профиля', 'error');
+                console.error('Profile load error:', error);
+            }
+        }
+
+        async handleDeleteProfile() {
+            if (!confirm('Вы уверены, что хотите удалить профиль? Это действие нельзя отменить.')) {
+                return;
+            }
+            this.setLoading('delete-btn', true);
+            try {
+                const response = await fetch(`${this.baseUrl}/profile/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${this.jwt}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (response.ok) {
+                    this.showNotification('Профиль успешно удален', 'success');
+                    setTimeout(() => this.handleLogout(), 1500);
+                } else {
+                    this.showNotification('Ошибка удаления профиля', 'error');
+                }
+            } catch (error) {
+                this.showNotification('Ошибка соединения с сервером', 'error');
+                console.error('Delete profile error:', error);
+            } finally {
+                this.setLoading('delete-btn', false);
+            }
+        }
+
+        handleLogout() {
+            this.jwt = null;
+            localStorage.removeItem('jwt');
+            this.showNotification('Вы вышли из системы', 'warning');
+            document.querySelector('.tabs').style.display = 'flex';
+            this.showPage('login');
+            this.resetFieldStates();
+        }
+
+        resetFieldStates() {
+            for (const fieldId in this.fieldStates) {
+                this.fieldStates[fieldId] = { isValid: null, message: '' };
+                this.clearFieldError(fieldId);
+            }
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+        }
+
+        showPage(pageName) {
+            const tabsContainer = document.querySelector('.tabs');
+            if (pageName === 'profile') {
+                tabsContainer.style.display = 'none';
+            } else {
+                tabsContainer.style.display = 'flex';
+            }
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.page === pageName);
+            });
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.toggle('active', page.id === `${pageName}-page`);
+            });
+            this.currentPage = pageName;
+            if (pageName !== 'profile') {
+                this.restoreFieldStates();
+            }
+            if (pageName === 'profile') {
+                this.loadProfile();
+            }
+        }
+
+        checkAuthState() {
+            if (this.jwt) {
+                this.showPage('profile');
+            } else {
+                document.querySelector('.tabs').style.display = 'flex';
+                this.showPage('login');
+            }
+        }
+
+        setLoading(buttonId, isLoading) {
+            const button = document.getElementById(buttonId);
+            if (!button) {
+                console.error(`Button with id '${buttonId}' not found`);
+                return;
+            }
+            const span = button.querySelector('span');
+            if (isLoading) {
+                button.disabled = true;
+                span.innerHTML = '<div class="spinner"></div> Обработка...';
+            } else {
+                button.disabled = false;
+                const buttonTexts = {
+                    'login-btn': 'Войти',
+                    'register-btn': 'Зарегистрироваться',
+                    'delete-btn': 'Удалить профиль'
+                };
+                span.textContent = buttonTexts[buttonId] || 'Кнопка';
+            }
+        }
+
+        showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        new AuthApp();
+    });
+</script>
+</body>
+</html>
